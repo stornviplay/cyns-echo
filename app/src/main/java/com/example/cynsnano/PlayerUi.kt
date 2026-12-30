@@ -499,6 +499,8 @@ fun NowPlayingScreen(
     onOpenCrossfadeSettings: (() -> Unit)? = null,
     onAddToPlaylist: (() -> Unit)? = null,
     onEditBpm: (() -> Unit)? = null,
+    onGoToAlbum: (() -> Unit)? = null,
+    onGoToArtist: (() -> Unit)? = null,
     onJumpToQueueIndex: (Int) -> Unit,
     onRemoveQueueIndex: (Int) -> Unit,
     onMoveQueueItem: (Int, Int) -> Unit = { _, _ -> },
@@ -515,6 +517,7 @@ fun NowPlayingScreen(
     var scrubPositionMs by remember(track.uri) { mutableFloatStateOf(0f) }
     val listState = rememberLazyListState()
     var showFullQueueSequence by remember { mutableStateOf(false) }
+    var showTrackInfoMenu by remember(track.uri) { mutableStateOf(false) }
     var localUpNext by remember(upNextEntries) { mutableStateOf(upNextEntries) }
     var draggingIndex by remember { mutableStateOf<Int?>(null) }
     var dragOriginMediaIndex by remember { mutableStateOf<Int?>(null) }
@@ -629,7 +632,23 @@ fun NowPlayingScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Column(modifier = Modifier.fillMaxWidth()) {
+            val hasTrackInfoMenu = onGoToAlbum != null || onGoToArtist != null
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .padding(vertical = 2.dp)
+                    .then(
+                        if (hasTrackInfoMenu) {
+                            Modifier.combinedClickable(
+                                onClick = {},
+                                onLongClick = { showTrackInfoMenu = true }
+                            )
+                        } else {
+                            Modifier
+                        }
+                    )
+            ) {
                 Text(
                     text = track.title,
                     style = MaterialTheme.typography.headlineSmall,
@@ -697,12 +716,12 @@ fun NowPlayingScreen(
                             .padding(horizontal = 14.dp, vertical = 8.dp)
                     ) {
                         Text(
-                            text = if (isFavorite) "♥" else "♡",
+                            text = "♥",
                             style = MaterialTheme.typography.titleMedium,
                             color = if (isFavorite) {
                                 MaterialTheme.colorScheme.primary
                             } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                             }
                         )
                     }
@@ -1039,6 +1058,53 @@ fun NowPlayingScreen(
                             )
                     )
                 }
+            }
+
+            if (showTrackInfoMenu && hasTrackInfoMenu) {
+                AlertDialog(
+                    onDismissRequest = { showTrackInfoMenu = false },
+                    title = {
+                        Text(
+                            text = track.title,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    text = {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (onGoToAlbum != null) {
+                                OutlinedButton(
+                                    onClick = {
+                                        showTrackInfoMenu = false
+                                        onGoToAlbum()
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(text = "Go to Album (${track.album})", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                            if (onGoToArtist != null) {
+                                OutlinedButton(
+                                    onClick = {
+                                        showTrackInfoMenu = false
+                                        onGoToArtist()
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(text = "Go to Artist (${track.artist})", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showTrackInfoMenu = false }) {
+                            Text(text = "Close")
+                        }
+                    }
+                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))

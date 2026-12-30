@@ -1073,7 +1073,7 @@ fun LibraryScreen(
                     }
                 },
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.primary
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             ) {
                 Text(
                     text = "↑",

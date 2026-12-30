@@ -66,6 +66,10 @@ fun SettingsScreen(
     onOpenEqualizer: () -> Unit,
     onOpenListeningStats: () -> Unit,
     onOpenAvatarSettings: () -> Unit = {},
+    onOpenFeaturesGuide: () -> Unit = {},
+    onReplayOnboarding: () -> Unit = {},
+    onOpenGitHub: () -> Unit = {},
+    onOpenKofi: () -> Unit = {},
     onExportBackup: () -> Unit,
     onImportBackup: () -> Unit,
     onPickCustomAvatarFrames: () -> Unit,
@@ -580,6 +584,108 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Text(
+                text = "Help & Guide",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = "Features Explained & Tour",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = "Learn every gesture, audio tool, playlist feature, and flipbook avatar option.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Button(
+                            onClick = onOpenFeaturesGuide,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(text = "Features Guide")
+                        }
+                        OutlinedButton(
+                            onClick = onReplayOnboarding,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(text = "Welcome Tour")
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Text(
+                text = "About & Support",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = "Cyn's Echo v1.1",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = "Open-source, 100% offline local music player. View the source code on GitHub or support development on Ko-fi.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = onOpenGitHub,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(text = "GitHub")
+                        }
+                        Button(
+                            onClick = onOpenKofi,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(text = "Support on Ko-fi")
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }

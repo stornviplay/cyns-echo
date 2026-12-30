@@ -56,8 +56,8 @@ class CrossfadeHelperTest {
             )
         )
 
-        // Repeat One skips crossfade.
-        assertFalse(
+        // Repeat One allows crossfade into the looped track.
+        assertTrue(
             CrossfadeHelper.shouldStartCrossfade(
                 settings = on,
                 hasNextTrack = true,

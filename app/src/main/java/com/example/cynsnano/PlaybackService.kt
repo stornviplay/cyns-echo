@@ -111,27 +111,32 @@ class PlaybackService : MediaSessionService() {
                 return
             }
 
-            val nextIndex = activePlayer.nextMediaItemIndex
-            val hasNextTrack = nextIndex != C.INDEX_UNSET && nextIndex in 0 until activePlayer.mediaItemCount
+            val repeatOneEnabled = activePlayer.repeatMode == Player.REPEAT_MODE_ONE
+            val targetIndex = if (repeatOneEnabled) {
+                activePlayer.currentMediaItemIndex
+            } else {
+                activePlayer.nextMediaItemIndex
+            }
+            val hasNextTrack = targetIndex != C.INDEX_UNSET && targetIndex in 0 until activePlayer.mediaItemCount
             val durationMs = activePlayer.duration
             val positionMs = activePlayer.currentPosition
 
             val shouldStart = CrossfadeHelper.shouldStartCrossfade(
                 settings = crossfadeSettings,
                 hasNextTrack = hasNextTrack,
-                repeatOneEnabled = activePlayer.repeatMode == Player.REPEAT_MODE_ONE,
+                repeatOneEnabled = repeatOneEnabled,
                 sleepTimerEndOfTrack = sleepTimerMode == SleepTimerMode.END_OF_TRACK,
                 trackDurationMs = durationMs,
                 currentPositionMs = positionMs
             )
 
-            if (shouldStart) {
+            if (shouldStart && hasNextTrack) {
                 val effectiveMs = CrossfadeHelper.effectiveDurationMs(crossfadeSettings, durationMs)
                 val safeRemainingMs = (durationMs - positionMs - CROSSFADE_END_SAFETY_MARGIN_MS)
                     .coerceAtLeast(CrossfadeHelper.MIN_EFFECTIVE_FADE_MS)
                 val fadeMs = minOf(effectiveMs, safeRemainingMs)
                 if (fadeMs >= CrossfadeHelper.MIN_EFFECTIVE_FADE_MS) {
-                    startCrossfade(nextIndex, fadeMs)
+                    startCrossfade(targetIndex, fadeMs)
                     return
                 }
             }

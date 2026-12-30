@@ -67,6 +67,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var folderStore: MusicFolderStore
     private lateinit var crossfadeStore: CrossfadeStore
+    private lateinit var onboardingStore: OnboardingStore
     private lateinit var playlistDao: PlaylistDao
     private lateinit var trackCacheDao: TrackCacheDao
     private lateinit var listeningStatsDao: ListeningStatsDao
@@ -120,6 +121,8 @@ class MainActivity : ComponentActivity() {
     private var showCrossfadeDialog by mutableStateOf(false)
     private var showSettingsScreen by mutableStateOf(false)
     private var showAvatarSettingsScreen by mutableStateOf(false)
+    private var showFeaturesGuideScreen by mutableStateOf(false)
+    private var showOnboardingOverlay by mutableStateOf(false)
     private var showListeningStatsScreen by mutableStateOf(false)
     private var listeningEvents by mutableStateOf<List<ListeningEventEntity>>(emptyList())
     private var backupStatusMessage by mutableStateOf<String?>(null)
@@ -248,6 +251,8 @@ class MainActivity : ComponentActivity() {
 
         folderStore = MusicFolderStore(this)
         crossfadeStore = CrossfadeStore(this)
+        onboardingStore = OnboardingStore(this)
+        showOnboardingOverlay = !onboardingStore.hasCompletedOnboarding()
         crossfadeSettings = crossfadeStore.load()
         val database = NanoDatabase.getInstance(this)
         playlistDao = database.playlistDao()
@@ -630,8 +635,17 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    BackHandler(enabled = showSettingsScreen && !showEqualizerScreen && !showListeningStatsScreen && !showAvatarSettingsScreen) {
+                    BackHandler(enabled = showSettingsScreen && !showEqualizerScreen && !showListeningStatsScreen && !showAvatarSettingsScreen && !showFeaturesGuideScreen && !showOnboardingOverlay) {
                         showSettingsScreen = false
+                    }
+
+                    BackHandler(enabled = showFeaturesGuideScreen && !showOnboardingOverlay) {
+                        showFeaturesGuideScreen = false
+                    }
+
+                    BackHandler(enabled = showOnboardingOverlay) {
+                        onboardingStore.setCompletedOnboarding(true)
+                        showOnboardingOverlay = false
                     }
 
                     BackHandler(enabled = showAvatarSettingsScreen) {
@@ -721,6 +735,30 @@ class MainActivity : ComponentActivity() {
                                 } else {
                                     null
                                 },
+                                onGoToAlbum = alphabeticalAlbums
+                                    .firstOrNull { it.albumName == activeTrack.album }
+                                    ?.let { targetAlbum ->
+                                        {
+                                            isNowPlayingExpanded = false
+                                            showSettingsScreen = false
+                                            showListeningStatsScreen = false
+                                            selectedPlaylistId = null
+                                            selectedArtistDetail = null
+                                            selectedAlbumDetail = targetAlbum
+                                        }
+                                    },
+                                onGoToArtist = alphabeticalArtists
+                                    .firstOrNull { it.artistName == activeTrack.artist }
+                                    ?.let { targetArtist ->
+                                        {
+                                            isNowPlayingExpanded = false
+                                            showSettingsScreen = false
+                                            showListeningStatsScreen = false
+                                            selectedPlaylistId = null
+                                            selectedAlbumDetail = null
+                                            selectedArtistDetail = targetArtist
+                                        }
+                                    },
                                 onJumpToQueueIndex = { index -> jumpToQueueIndex(index) },
                                 onRemoveQueueIndex = { index -> removeQueueIndex(index) },
                                 onMoveQueueItem = { fromIndex, toIndex -> moveQueueItem(fromIndex, toIndex) },
@@ -769,6 +807,10 @@ class MainActivity : ComponentActivity() {
                             onOpenEqualizer = { showEqualizerScreen = true },
                             onOpenListeningStats = { showListeningStatsScreen = true },
                             onOpenAvatarSettings = { showAvatarSettingsScreen = true },
+                            onOpenFeaturesGuide = { showFeaturesGuideScreen = true },
+                            onReplayOnboarding = { showOnboardingOverlay = true },
+                            onOpenGitHub = { openExternalUrl("https://github.com/stornviplay/cyns-echo") },
+                            onOpenKofi = { openExternalUrl("https://ko-fi.com/storn95236") },
                             onExportBackup = {
                                 exportBackupLauncher.launch(BackupHelper.suggestedBackupFileName())
                             },
@@ -832,6 +874,30 @@ class MainActivity : ComponentActivity() {
                             hasCompletedIntegrityScan = hasCompletedIntegrityScan,
                             onRunIntegrityScan = {
                                 runFileIntegrityScan(tracks, showHealthySnackbar = true)
+                            }
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = showFeaturesGuideScreen,
+                        enter = slideInVertically(initialOffsetY = { it }),
+                        exit = slideOutVertically(targetOffsetY = { it })
+                    ) {
+                        FeaturesGuideScreen(
+                            onClose = { showFeaturesGuideScreen = false },
+                            onReplayTour = { showOnboardingOverlay = true }
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = showOnboardingOverlay,
+                        enter = slideInVertically(initialOffsetY = { it }),
+                        exit = slideOutVertically(targetOffsetY = { it })
+                    ) {
+                        OnboardingOverlay(
+                            onFinish = {
+                                onboardingStore.setCompletedOnboarding(true)
+                                showOnboardingOverlay = false
                             }
                         )
                     }
@@ -1175,6 +1241,14 @@ class MainActivity : ComponentActivity() {
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
         super.onStop()
+    }
+
+    private fun openExternalUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {
+            snackbarMessage = "Could not open link: $url"
+        }
     }
 
     private fun requestNotificationPermissionIfNeeded() {

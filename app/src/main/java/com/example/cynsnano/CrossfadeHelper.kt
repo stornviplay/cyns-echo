@@ -40,7 +40,7 @@ object CrossfadeHelper {
         trackDurationMs: Long,
         currentPositionMs: Long
     ): Boolean {
-        if (!settings.isEnabled || !hasNextTrack || repeatOneEnabled || sleepTimerEndOfTrack) {
+        if (!settings.isEnabled || (!hasNextTrack && !repeatOneEnabled) || sleepTimerEndOfTrack) {
             return false
         }
         val fadeMs = effectiveDurationMs(settings, trackDurationMs)
