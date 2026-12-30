@@ -1,0 +1,30 @@
+# Android Studio & Gradle
+*.iml
+.gradle/
+.idea/
+.kotlin/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+build/
+app/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Keystores & secrets
+*.jks
+*.keystore
+keystore.properties
+
+# Logs & temporary files
+*.log
+hs_err_pid*
+
+# OS files (Windows / macOS)
+Thumbs.db
+Desktop.ini
+.DS_Store
